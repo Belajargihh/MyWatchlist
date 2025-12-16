@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyWatchlist</title>
+    <link rel="icon" type="image/png" href="/assets/img/logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+
+        .modal-scroll-content {
+            -webkit-overflow-scrolling: touch;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-white">
+
+    <!-- NAVBAR -->
+    <nav class="bg-gray-800 shadow-lg sticky top-0 z-50 border-b border-gray-700">
+        <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center">
+            <a href="/landing.html" class="flex items-center space-x-2 mb-4 md:mb-0 group">
+                <img src="/assets/img/logo1.png" alt="Logo"
+                    class="h-10 w-auto transition transform group-hover:scale-110">
+            </a>
+
+            <div class="w-full md:w-auto flex flex-col md:flex-row items-center space-y-3 md:space-y-0 md:space-x-4">
+                <!-- SEARCH -->
+                <div class="relative w-full md:w-64 lg:w-80">
+                    <input type="search" id="search-input" placeholder="Cari judul..."
+                        class="w-full bg-gray-700 text-white placeholder-gray-400 px-4 py-2 rounded-full focus:outline-none focus:ring-2 focus:ring-yellow-400 transition-all">
+                    <button id="search-button" class="absolute right-0 top-0 mt-2 mr-3 text-gray-400 hover:text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between w-full md:w-auto space-x-2">
+                    <div class="flex items-center space-x-2">
+                        <!-- DROPDOWN TIPE -->
+                        <div class="relative" id="type-dropdown-container">
+                            <button id="type-button"
+                                class="flex items-center text-yellow-400 hover:text-yellow-300 font-bold px-3 py-2 rounded-full hover:bg-gray-700 transition-colors border border-gray-600 bg-gray-800">
+                                <span id="type-label">Film</span>
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div id="type-menu"
+                                class="hidden absolute left-0 mt-2 w-40 bg-gray-700 rounded-lg shadow-xl z-50 overflow-hidden border border-gray-600">
+                                <a href="#" onclick="event.preventDefault(); setCategory('movie', 'Film')"
+                                    class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600 hover:text-yellow-400 transition">Film</a>
+                                <a href="#" onclick="event.preventDefault(); setCategory('tv', 'Serial TV')"
+                                    class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600 hover:text-yellow-400 transition">Serial
+                                    TV</a>
+                                <a href="#" onclick="event.preventDefault(); setCategory('anime', 'Anime')"
+                                    class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600 hover:text-yellow-400 transition">Anime</a>
+                            </div>
+                        </div>
+
+                        <!-- DROPDOWN GENRE -->
+                        <div class="relative" id="category-dropdown-container">
+                            <button id="category-button"
+                                class="flex items-center text-gray-300 hover:text-white font-medium px-3 py-2 rounded-full hover:bg-gray-700 transition-colors">
+                                <span>Kategori</span>
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div id="category-menu"
+                                class="hidden absolute left-0 mt-2 w-48 bg-gray-700 rounded-lg shadow-xl z-50 overflow-hidden border border-gray-600 max-h-80 overflow-y-auto custom-scrollbar">
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="28">Action</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="12">Adventure</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="16">Animation</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="35">Comedy</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="80">Crime</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="99">Documentary</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="18">Drama</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="10751">Family</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="14">Fantasy</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="36">History</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="27">Horror</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="10402">Music</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="9648">Mystery</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="10749">Romance</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="878">Sci-Fi</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="53">Thriller</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="10752">War</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600"
+                                    data-genre-id="37">Western</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AUTH - akan diupdate via JavaScript -->
+                    <div id="nav-auth-links" class="flex items-center space-x-3 md:ml-4">
+                        <a href="/login.html"
+                            class="bg-yellow-500 text-gray-900 px-4 py-2 rounded-full font-bold text-sm hover:bg-yellow-400 transition-colors shadow-lg shadow-yellow-500/30">
+                            Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="container mx-auto px-4 py-8 pb-24">
+        <div id="api-warning"
+            class="hidden bg-red-900/50 border-l-4 border-red-500 text-red-100 p-4 rounded-lg mb-8 backdrop-blur-sm"
+            role="alert">
+            <p class="font-bold">⚠️ Peringatan Konfigurasi!</p>
+            <p>Harap masukkan API Key TMDB Anda di dalam script.</p>
+        </div>
+
+        <!-- Section Hasil Pencarian / Filter -->
+        <section id="search-results-section" class="mb-12 hidden animate-fade-in">
+            <div class="flex justify-between items-center mb-6 pb-2 border-b border-gray-700">
+                <h2 id="search-results-title" class="text-2xl font-bold text-white pl-2 border-l-4 border-yellow-500">
+                    Hasil</h2>
+                <button onclick="location.reload()"
+                    class="text-sm text-gray-400 hover:text-white flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Kembali
+                </button>
+            </div>
+            <div id="search-results"
+                class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 mb-8"></div>
+            <div id="pagination-container"
+                class="flex justify-center items-center space-x-2 pt-6 border-t border-gray-700"></div>
+        </section>
+
+        <!-- Dashboard -->
+        <div id="dashboard-content">
+            <!-- Movies -->
+            <section class="mb-12 fade-in">
+                <div class="flex items-center mb-6">
+                    <h2 class="text-2xl font-bold text-white pl-3 border-l-4 border-yellow-500">Film Populer</h2>
+                    <div class="h-px bg-gray-700 flex-grow ml-4"></div>
+                </div>
+                <div id="movie-container"
+                    class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+                    <div class="col-span-full text-center py-10">
+                        <div
+                            class="inline-block w-8 h-8 border-4 border-yellow-500 border-t-transparent rounded-full animate-spin">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TV Shows -->
+            <section class="mb-12 fade-in">
+                <div class="flex items-center mb-6">
+                    <h2 class="text-2xl font-bold text-white pl-3 border-l-4 border-blue-500">Serial TV Populer</h2>
+                    <div class="h-px bg-gray-700 flex-grow ml-4"></div>
+                </div>
+                <div id="tv-container"
+                    class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+                    <div class="col-span-full text-center py-10">
+                        <div
+                            class="inline-block w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Anime -->
+            <section class="mb-12 fade-in">
+                <div class="flex items-center mb-6">
+                    <h2 class="text-2xl font-bold text-white pl-3 border-l-4 border-pink-500">Anime Populer (AniList)
+                    </h2>
+                    <div class="h-px bg-gray-700 flex-grow ml-4"></div>
+                </div>
+                <div id="anime-container"
+                    class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+                    <div class="col-span-full text-center py-10">
+                        <div
+                            class="inline-block w-8 h-8 border-4 border-pink-500 border-t-transparent rounded-full animate-spin">
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 border-t border-gray-700 text-gray-400 py-8 mt-auto">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2">&copy; 2025 MyWatchlist Prototype.</p>
+            <p class="text-sm text-gray-500">Data provided by TMDB & AniList.</p>
+        </div>
+    </footer>
+
+    <!-- Modal -->
+    <div id="movie-detail-modal"
+        class="fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 z-[60] hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-gray-900 w-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl overflow-hidden relative flex flex-col border border-gray-700"
+            id="modal-content-wrapper">
+            <div id="modal-backdrop-bg" class="absolute inset-0 bg-cover bg-center opacity-20 pointer-events-none">
+            </div>
+
+            <div class="relative w-full flex-1 overflow-y-auto z-10 p-6 md:p-8 modal-scroll-content">
+                <button id="modal-close-btn"
+                    class="absolute top-4 right-4 text-white bg-black/50 hover:bg-red-600 rounded-full p-2 transition-all z-20">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+                <div class="flex flex-col md:flex-row gap-8">
+                    <div class="w-full md:w-1/3 lg:w-1/4 flex-shrink-0">
+                        <img id="modal-poster" src=""
+                            class="w-full rounded-xl shadow-2xl aspect-[2/3] object-cover border border-gray-700">
+                    </div>
+                    <div class="w-full md:w-2/3 lg:w-3/4 flex flex-col">
+                        <h2 id="modal-title" class="text-3xl md:text-4xl font-bold mb-3 text-white">Title</h2>
+
+                        <div class="flex flex-wrap items-center gap-3 mb-6 text-sm">
+                            <span id="modal-rating" class="font-bold text-yellow-400 bg-gray-800 px-2 py-1 rounded">★
+                                0.0</span>
+                            <span id="modal-release-date"
+                                class="bg-gray-800 px-2 py-1 rounded text-gray-300">YYYY</span>
+                            <span id="modal-genre-top"
+                                class="bg-gray-800 px-2 py-1 rounded text-gray-300 hidden md:inline-block">Genre</span>
+                            <span id="modal-runtime"
+                                class="bg-gray-800 px-2 py-1 rounded text-gray-300 hidden">0m</span>
+                        </div>
+
+                        <div id="modal-trailer-container"
+                            class="hidden mb-6 aspect-video bg-black rounded-lg overflow-hidden border border-gray-700">
+                            <iframe id="modal-trailer-iframe" class="w-full h-full" src="" frameborder="0"
+                                allowfullscreen></iframe>
+                        </div>
+                        <div class="mb-6">
+                            <p id="modal-tagline" class="text-yellow-400 italic mb-2 hidden"></p>
+                            <p id="modal-overview" class="text-gray-300 leading-relaxed">Loading...</p>
+                        </div>
+                        <div id="modal-genres" class="flex flex-wrap gap-2 mb-6"></div>
+                        <div class="mt-auto flex flex-wrap gap-3">
+                            <button id="play-trailer-btn"
+                                class="hidden bg-red-600 text-white px-6 py-3 rounded-full font-bold hover:bg-red-700 transition flex items-center gap-2">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path
+                                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z">
+                                    </path>
+                                </svg>
+                                Lihat Trailer
+                            </button>
+                            <button id="add-to-watchlist-btn"
+                                class="bg-yellow-500 text-gray-900 px-6 py-3 rounded-full font-bold hover:bg-yellow-400 transition flex items-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                </svg>
+                                Tambah Watchlist
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/api.js"></script>
+    <script>
+        const API_KEY = 'ff104e16921a56a7412d2543aaaca45f';
+        const BASE_URL = 'https://api.themoviedb.org/3';
+        const IMG_URL = 'https://image.tmdb.org/t/p/w500';
+        const BACK_URL = 'https://image.tmdb.org/t/p/original';
+        const ANILIST_URL = 'https://graphql.anilist.co';
+        const LANG = 'id-ID';
+
+        let activeCat = 'movie';
+        let currentPage = 1;
+        let currentGenreId = null;
+        let currentGenreName = '';
+        let currentMode = 'popular';
+        let searchQuery = '';
+        let isLoggedIn = false;
+
+        const els = {
+            movie: document.getElementById('movie-container'),
+            tv: document.getElementById('tv-container'),
+            anime: document.getElementById('anime-container'),
+            searchRes: document.getElementById('search-results'),
+            searchSec: document.getElementById('search-results-section'),
+            dashSec: document.getElementById('dashboard-content'),
+            searchTitle: document.getElementById('search-results-title'),
+            pagination: document.getElementById('pagination-container'),
+            modal: document.getElementById('movie-detail-modal'),
+            searchInput: document.getElementById('search-input')
+        };
+
+        async function fetchTMDb(ep, params = '', page = null) {
+            const p = page || currentPage;
+            try {
+                const res = await fetch(`${BASE_URL}${ep}?api_key=${API_KEY}&language=${LANG}${params}&page=${p}`);
+                return await res.json();
+            } catch (e) { console.error(e); return null; }
+        }
+
+        async function fetchAnilist(query, vars) {
+            vars.page = currentPage;
+            try {
+                const res = await fetch(ANILIST_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, variables: vars })
+                });
+                return (await res.json()).data;
+            } catch (e) { console.error(e); return null; }
+        }
+
+        function createCard(item, type) {
+            if (item.title && item.title.romaji) {
+                item = {
+                    id: item.id,
+                    title: item.title.english || item.title.romaji,
+                    poster_path: null,
+                    poster_abs: item.coverImage.extraLarge,
+                    vote_average: item.averageScore ? item.averageScore / 10 : 0,
+                    release_date: `${item.startDate.year || '0000'}`,
+                    media_type: 'anime',
+                    raw: item
+                };
+            }
+            const title = item.title || item.name;
+            const year = (item.release_date || item.first_air_date || '').split('-')[0] || 'N/A';
+            const rating = item.vote_average ? item.vote_average.toFixed(1) : 'NR';
+            const poster = item.poster_abs || (item.poster_path ? IMG_URL + item.poster_path : 'https://placehold.co/500x750?text=No+Image');
+            const mType = type || item.media_type || 'movie';
+
+            const div = document.createElement('div');
+            div.className = 'bg-gray-800 rounded-xl overflow-hidden shadow-lg hover:scale-105 transition cursor-pointer group relative';
+            div.innerHTML = `
+                <div class="relative aspect-[2/3]">
+                    <img src="${poster}" class="w-full h-full object-cover">
+                    <div class="absolute top-2 right-2 bg-black/70 px-2 py-1 rounded text-yellow-400 text-xs font-bold">★ ${rating}</div>
+                    <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition"></div>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-bold text-white truncate">${title}</h3>
+                    <div class="flex justify-between items-center mt-2 text-xs text-gray-400">
+                        <span>${year}</span>
+                        <span class="uppercase border border-gray-600 px-1 rounded">${mType}</span>
+                    </div>
+                </div>
+            `;
+            div.onclick = () => openModal(item.id, mType, item.raw || null);
+            return div;
+        }
+
+        function renderList(items, container, type, limit = false) {
+            container.innerHTML = '';
+            if (!items || !items.length) { container.innerHTML = '<p class="col-span-full text-gray-500">Tidak ada data.</p>'; return; }
+            const data = limit ? items.slice(0, 12) : items;
+            data.forEach(i => container.appendChild(createCard(i, type)));
+        }
+
+        async function loadDashboard() {
+            const mov = await fetchTMDb('/movie/popular');
+            renderList(mov?.results, els.movie, 'movie', true);
+            const tv = await fetchTMDb('/tv/popular');
+            renderList(tv?.results, els.tv, 'tv', true);
+            const q = `query($page:Int){Page(page:$page,perPage:12){media(type:ANIME,sort:POPULARITY_DESC){id title{romaji english} coverImage{extraLarge} averageScore startDate{year} description genres duration trailer{id site} bannerImage}}}`;
+            const ani = await fetchAnilist(q, { page: 1 });
+            renderList(ani?.Page?.media, els.anime, 'anime', true);
+        }
+
+        async function search(q, reset = true) {
+            if (!q) return location.reload();
+            if (reset) { currentPage = 1; currentMode = 'search'; searchQuery = q; }
+
+            switchView('search');
+            els.searchTitle.textContent = `Hasil: "${q}"`;
+            els.searchRes.innerHTML = '<div class="loader"></div>';
+
+            const p1 = (currentPage * 2) - 1;
+            const [r1, r2] = await Promise.all([
+                fetchTMDb('/search/multi', `&query=${q}`, p1),
+                fetchTMDb('/search/multi', `&query=${q}`, p1 + 1)
+            ]);
+
+            const res = [...(r1?.results || []), ...(r2?.results || [])].filter(i => i.poster_path && i.media_type !== 'person').slice(0, 30);
+            renderList(res, els.searchRes, null);
+            renderPagination(Math.ceil((r1?.total_pages || 1) / 2));
+        }
+
+        async function loadGenre(id, name, reset = true) {
+            if (reset) { currentPage = 1; currentMode = 'genre'; currentGenreId = id; currentGenreName = name; }
+            switchView('search');
+            els.searchTitle.textContent = `${activeCat.toUpperCase()} Kategori: ${name}`;
+            els.searchRes.innerHTML = '<div class="loader"></div>';
+
+            if (activeCat === 'anime') {
+                let gStr = name;
+                if (name === 'Action') gStr = 'Action';
+                else if (name === 'Science Fiction' || name === 'Sci-Fi') gStr = 'Sci-Fi';
+
+                const q = `query($page:Int){Page(page:$page,perPage:30){pageInfo{lastPage} media(type:ANIME,genre:"${gStr}",sort:POPULARITY_DESC){id title{romaji english} coverImage{extraLarge} averageScore startDate{year} description genres duration trailer{id site} bannerImage}}}`;
+                const data = await fetchAnilist(q, {});
+                renderList(data?.Page?.media, els.searchRes, 'anime');
+                renderPagination(data?.Page?.pageInfo?.lastPage || 1);
+            } else {
+                let ep = activeCat === 'tv' ? '/discover/tv' : '/discover/movie';
+                let gId = id;
+                if (activeCat === 'tv') {
+                    if (id == 28) gId = 10759;
+                    if (id == 12) gId = 10759;
+                    if (id == 878) gId = 10765;
+                    if (id == 14) gId = 10765;
+                    if (id == 10752) gId = 10768;
+                }
+                const p1 = (currentPage * 2) - 1;
+                const [r1, r2] = await Promise.all([
+                    fetchTMDb(ep, `&with_genres=${gId}&sort_by=popularity.desc`, p1),
+                    fetchTMDb(ep, `&with_genres=${gId}&sort_by=popularity.desc`, p1 + 1)
+                ]);
+                const res = [...(r1?.results || []), ...(r2?.results || [])].slice(0, 30);
+                renderList(res, els.searchRes, activeCat);
+                renderPagination(Math.ceil((r1?.total_pages || 1) / 2));
+            }
+        }
+
+        const trailerBox = document.getElementById('modal-trailer-container');
+        const trailerFrame = document.getElementById('modal-trailer-iframe');
+        const playBtn = document.getElementById('play-trailer-btn');
+
+        async function openModal(id, type, rawAni) {
+            trailerBox.classList.add('hidden');
+            trailerFrame.src = '';
+            playBtn.classList.add('hidden');
+            document.body.classList.add('overflow-hidden');
+
+            document.getElementById('modal-runtime').classList.add('hidden');
+            document.getElementById('modal-genre-top').classList.add('hidden');
+
+            let item = rawAni;
+            if (type !== 'anime') {
+                const d = await fetchTMDb(`/${type}/${id}`, '&append_to_response=videos&include_video_language=en,id');
+                item = d;
+                if (!item.overview) {
+                    try { const en = await fetchTMDb(`/${type}/${id}`, '&language=en-US'); item.overview = en.overview; item.tagline = item.tagline || en.tagline; } catch (e) { }
+                }
+            }
+
+            document.getElementById('modal-title').textContent = item.title || item.name || (item.title?.english);
+            document.getElementById('modal-overview').textContent = item.overview || item.description?.replace(/<[^>]*>/g, '') || "Sinopsis tidak tersedia.";
+
+            let dateStr = item.release_date || item.first_air_date || (item.startDate?.year) || '';
+            let yearStr = dateStr.toString().substring(0, 4) || '????';
+            document.getElementById('modal-release-date').textContent = yearStr;
+
+            const rating = item.vote_average || (item.averageScore / 10) || 0;
+            document.getElementById('modal-rating').textContent = `★ ${rating.toFixed(1)}`;
+
+            let genres = [];
+            if (item.genres && Array.isArray(item.genres)) {
+                if (typeof item.genres[0] === 'string') genres = item.genres;
+                else genres = item.genres.map(g => g.name);
+            }
+            if (genres.length > 0) {
+                const genreEl = document.getElementById('modal-genre-top');
+                genreEl.textContent = genres.slice(0, 2).join(', ');
+                genreEl.classList.remove('hidden');
+            }
+
+            let duration = '';
+            if (type === 'movie' && item.runtime) {
+                const h = Math.floor(item.runtime / 60);
+                const m = item.runtime % 60;
+                duration = h > 0 ? `${h}j ${m}m` : `${m}m`;
+            } else if (type === 'tv' && item.episode_run_time && item.episode_run_time.length > 0) {
+                duration = `${item.episode_run_time[0]}m / eps`;
+            } else if (type === 'anime' && item.duration) {
+                duration = `${item.duration}m / eps`;
+            }
+
+            if (duration) {
+                const rtEl = document.getElementById('modal-runtime');
+                rtEl.textContent = duration;
+                rtEl.classList.remove('hidden');
+            }
+
+            let poster = item.poster_path ? IMG_URL + item.poster_path : (item.coverImage?.extraLarge);
+            let bg = item.backdrop_path ? `url(${BACK_URL}${item.backdrop_path})` : (item.bannerImage ? `url(${item.bannerImage})` : 'none');
+            document.getElementById('modal-poster').src = poster || 'https://placehold.co/500x750';
+            document.getElementById('modal-backdrop-bg').style.backgroundImage = bg;
+
+            let vKey = null;
+            if (type === 'anime' && item.trailer?.site === 'youtube') vKey = item.trailer.id;
+            else if (item.videos?.results) {
+                const t = item.videos.results.find(v => v.site === 'YouTube' && v.type === 'Trailer') || item.videos.results.find(v => v.site === 'YouTube');
+                if (t) vKey = t.key;
+            }
+
+            if (vKey) {
+                playBtn.classList.remove('hidden');
+                playBtn.onclick = () => {
+                    trailerBox.classList.remove('hidden');
+                    trailerFrame.src = `https://www.youtube.com/embed/${vKey}?autoplay=1`;
+                }
+            }
+
+            const btn = document.getElementById('add-to-watchlist-btn');
+            const newBtn = btn.cloneNode(true);
+            btn.parentNode.replaceChild(newBtn, btn);
+            newBtn.onclick = () => handleAddToWatchlist(item.id, type, item.title || item.name);
+
+            els.modal.classList.remove('hidden');
+            setTimeout(() => els.modal.classList.remove('opacity-0'), 10);
+        }
+
+        async function handleAddToWatchlist(id, type, title) {
+            if (!isLoggedIn) {
+                showToast('Silakan login terlebih dahulu!', true);
+                return;
+            }
+
+            const result = await addToWatchlist(id, type);
+            if (result.success) {
+                showToast(`Berhasil menambahkan "${title}" ke watchlist!`);
+            } else {
+                showToast(result.message || 'Gagal menambahkan ke watchlist.', true);
+            }
+
+            els.modal.classList.add('hidden');
+        }
+
+        function switchView(view) {
+            if (view === 'search') { els.dashSec.classList.add('hidden'); els.searchSec.classList.remove('hidden'); }
+            else { els.dashSec.classList.remove('hidden'); els.searchSec.classList.add('hidden'); }
+        }
+
+        function renderPagination(total) {
+            els.pagination.innerHTML = '';
+            if (total <= 1) return;
+            const max = 5;
+            let start = Math.max(1, currentPage - 2);
+            let end = Math.min(total, start + max - 1);
+
+            const createBtn = (txt, page, disable) => {
+                const b = document.createElement('button');
+                b.className = `px-3 py-1 rounded ${page === currentPage ? 'bg-yellow-500 text-black' : 'bg-gray-700'} ${disable ? 'opacity-50' : ''}`;
+                b.innerText = txt;
+                b.disabled = disable;
+                b.onclick = () => { currentPage = page; scroll(0, 0); currentMode === 'search' ? search(searchQuery, false) : loadGenre(currentGenreId, currentGenreName, false); };
+                return b;
+            };
+
+            els.pagination.appendChild(createBtn('Prev', currentPage - 1, currentPage === 1));
+            for (let i = start; i <= end; i++) els.pagination.appendChild(createBtn(i, i, false));
+            els.pagination.appendChild(createBtn('Next', currentPage + 1, currentPage === total));
+        }
+
+        window.setCategory = (t, l) => { activeCat = t; document.getElementById('type-button').querySelector('span').innerText = l; document.getElementById('type-menu').classList.add('hidden'); };
+
+        // Initialize
+        async function init() {
+            // Check auth and update navbar
+            const auth = await updateNavbar();
+            isLoggedIn = auth.loggedin;
+
+            // Load dashboard
+            loadDashboard();
+
+            // Setup event listeners
+            document.getElementById('search-button').onclick = () => search(els.searchInput.value);
+            els.searchInput.onkeyup = (e) => e.key === 'Enter' && search(els.searchInput.value);
+
+            const toggle = (id) => document.getElementById(id).classList.toggle('hidden');
+            document.getElementById('type-button').onclick = (e) => { e.stopPropagation(); toggle('type-menu'); document.getElementById('category-menu').classList.add('hidden'); };
+            document.getElementById('category-button').onclick = (e) => { e.stopPropagation(); toggle('category-menu'); document.getElementById('type-menu').classList.add('hidden'); };
+
+            window.onclick = () => {
+                document.getElementById('type-menu').classList.add('hidden');
+                document.getElementById('category-menu').classList.add('hidden');
+            };
+
+            document.getElementById('category-menu').onclick = (e) => {
+                if (e.target.tagName === 'A') { e.preventDefault(); loadGenre(e.target.dataset.genreId, e.target.textContent); }
+            };
+
+            document.getElementById('modal-close-btn').onclick = () => {
+                document.body.classList.remove('overflow-hidden');
+                els.modal.classList.add('opacity-0');
+                setTimeout(() => {
+                    els.modal.classList.add('hidden');
+                    document.getElementById('modal-trailer-iframe').src = '';
+                    document.getElementById('modal-trailer-container').classList.add('hidden');
+                    document.getElementById('play-trailer-btn').classList.add('hidden');
+                }, 300);
+            };
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyWatchlist - Watchlist Saya</title>
+    <link rel="icon" type="image/png" href="/assets/img/logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-scroll-content {
+            -webkit-overflow-scrolling: touch;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-white min-h-screen flex flex-col">
+
+    <!-- NAVBAR -->
+    <nav class="bg-gray-800 shadow-lg sticky top-0 z-50 border-b border-gray-700">
+        <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center">
+            <a href="/index.html" class="flex items-center space-x-2 mb-4 md:mb-0 group">
+                <img src="/assets/img/logo1.png" alt="Logo"
+                    class="h-10 w-auto transition transform group-hover:scale-110">
+            </a>
+
+            <div class="w-full md:w-auto flex flex-col md:flex-row items-center space-y-3 md:space-y-0 md:space-x-4">
+                <!-- SEARCH (Lokal) -->
+                <div class="relative w-full md:w-64 lg:w-80">
+                    <input type="search" id="search-input" placeholder="Cari di watchlist..."
+                        class="w-full bg-gray-700 text-white placeholder-gray-400 px-4 py-2 rounded-full focus:outline-none focus:ring-2 focus:ring-yellow-400 transition-all">
+                    <button id="search-button" class="absolute right-0 top-0 mt-2 mr-3 text-gray-400 hover:text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between w-full md:w-auto space-x-2">
+                    <div class="flex items-center space-x-2">
+                        <!-- FILTER TIPE -->
+                        <div class="relative" id="type-dropdown-container">
+                            <button id="type-button"
+                                class="flex items-center text-yellow-400 hover:text-yellow-300 font-bold px-3 py-2 rounded-full hover:bg-gray-700 transition-colors border border-gray-600 bg-gray-800">
+                                <span id="type-label">Semua</span>
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div id="type-menu"
+                                class="hidden absolute left-0 mt-2 w-40 bg-gray-700 rounded-lg shadow-xl z-50 overflow-hidden border border-gray-600">
+                                <a href="#" onclick="filterType('all', 'Semua')"
+                                    class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600 hover:text-yellow-400">Semua</a>
+                                <a href="#" onclick="filterType('movie', 'Film')"
+                                    class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600 hover:text-yellow-400">Film</a>
+                                <a href="#" onclick="filterType('tv', 'Serial TV')"
+                                    class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600 hover:text-yellow-400">Serial
+                                    TV</a>
+                                <a href="#" onclick="filterType('anime', 'Anime')"
+                                    class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600 hover:text-yellow-400">Anime</a>
+                                <hr class="border-gray-600 my-1">
+                                <a href="#" onclick="filterWatched('unwatched', 'Belum Ditonton')"
+                                    class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600 hover:text-green-400">⏳
+                                    Belum Ditonton</a>
+                                <a href="#" onclick="filterWatched('watched', 'Sudah Ditonton')"
+                                    class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-600 hover:text-green-400">✅
+                                    Sudah Ditonton</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AUTH -->
+                    <div id="nav-auth-links" class="flex items-center space-x-3 md:ml-4">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="container mx-auto px-4 py-8 flex-grow">
+        <div class="flex items-center mb-8">
+            <h2 id="page-title" class="text-3xl font-bold text-white pl-3 border-l-4 border-yellow-500">Watchlist Saya
+            </h2>
+            <div class="h-px bg-gray-700 flex-grow ml-4"></div>
+        </div>
+
+        <div id="watchlist-grid"
+            class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+            <!-- Skeleton Loading -->
+            <div class="bg-gray-800 rounded-lg h-80 animate-pulse"></div>
+            <div class="bg-gray-800 rounded-lg h-80 animate-pulse"></div>
+            <div class="bg-gray-800 rounded-lg h-80 animate-pulse"></div>
+            <div class="bg-gray-800 rounded-lg h-80 animate-pulse"></div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 border-t border-gray-700 text-gray-400 py-8 mt-auto">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2">&copy; 2025 MyWatchlist.</p>
+        </div>
+    </footer>
+
+    <!-- MODAL DETAIL -->
+    <div id="movie-detail-modal"
+        class="fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 z-[60] hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-gray-900 w-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl overflow-hidden relative flex flex-col border border-gray-700"
+            id="modal-content-wrapper">
+            <div id="modal-backdrop-bg" class="absolute inset-0 bg-cover bg-center opacity-20 pointer-events-none">
+            </div>
+
+            <div class="relative w-full flex-1 overflow-y-auto z-10 p-6 md:p-8 modal-scroll-content">
+                <button id="modal-close-btn"
+                    class="absolute top-4 right-4 text-white bg-black/50 hover:bg-red-600 rounded-full p-2 transition-all z-20">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+                <div class="flex flex-col md:flex-row gap-8">
+                    <div class="w-full md:w-1/3 lg:w-1/4 flex-shrink-0">
+                        <img id="modal-poster" src=""
+                            class="w-full rounded-xl shadow-2xl aspect-[2/3] object-cover border border-gray-700">
+                    </div>
+                    <div class="w-full md:w-2/3 lg:w-3/4 flex flex-col">
+                        <h2 id="modal-title" class="text-3xl md:text-4xl font-bold mb-3 text-white">Title</h2>
+
+                        <div class="flex flex-wrap items-center gap-3 mb-6 text-sm">
+                            <span id="modal-rating" class="font-bold text-yellow-400 bg-gray-800 px-2 py-1 rounded">★
+                                0.0</span>
+                            <span id="modal-release-date"
+                                class="bg-gray-800 px-2 py-1 rounded text-gray-300">YYYY</span>
+                            <span id="modal-genre-top"
+                                class="bg-gray-800 px-2 py-1 rounded text-gray-300 hidden md:inline-block">Genre</span>
+                            <span id="modal-runtime"
+                                class="bg-gray-800 px-2 py-1 rounded text-gray-300 hidden">0m</span>
+                        </div>
+
+                        <div id="modal-trailer-container"
+                            class="hidden mb-6 aspect-video bg-black rounded-lg overflow-hidden border border-gray-700">
+                            <iframe id="modal-trailer-iframe" class="w-full h-full" src="" frameborder="0"
+                                allowfullscreen></iframe>
+                        </div>
+
+                        <div class="mb-6">
+                            <p id="modal-tagline" class="text-yellow-400 italic mb-2 hidden"></p>
+                            <p id="modal-overview" class="text-gray-300 leading-relaxed">Loading...</p>
+                        </div>
+                        <div id="modal-genres" class="flex flex-wrap gap-2 mb-6"></div>
+
+                        <div class="mt-auto flex flex-wrap gap-3">
+                            <button id="play-trailer-btn"
+                                class="hidden bg-red-600 text-white px-6 py-3 rounded-full font-bold hover:bg-red-700 transition flex items-center gap-2">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path
+                                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z">
+                                    </path>
+                                </svg>
+                                Lihat Trailer
+                            </button>
+                            <button id="toggle-watched-btn"
+                                class="bg-green-700 text-white px-6 py-3 rounded-full font-bold hover:bg-green-600 transition flex items-center gap-2 border border-green-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                <span id="toggle-watched-text">Tandai Sudah Ditonton</span>
+                            </button>
+                            <button id="remove-watchlist-btn"
+                                class="bg-red-800 text-red-200 px-6 py-3 rounded-full font-bold hover:bg-red-700 transition flex items-center gap-2 border border-red-700">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                    </path>
+                                </svg>
+                                Hapus dari Watchlist
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/api.js"></script>
+    <script>
+        // CONFIG
+        const API_KEY = 'ff104e16921a56a7412d2543aaaca45f';
+        const BASE_URL = 'https://api.themoviedb.org/3';
+        const IMG_URL = 'https://image.tmdb.org/t/p/w500';
+        const BACK_URL = 'https://image.tmdb.org/t/p/original';
+        const ANILIST_URL = 'https://graphql.anilist.co';
+        const LANG = 'id-ID';
+
+        // GLOBAL STATE
+        let allWatchlistData = [];
+        let displayedData = [];
+
+        // DOM
+        const grid = document.getElementById('watchlist-grid');
+        const searchInput = document.getElementById('search-input');
+        const modal = document.getElementById('movie-detail-modal');
+
+        // --- FETCHERS ---
+        async function fetchTMDb(ep) {
+            try {
+                const res = await fetch(`${BASE_URL}${ep}?api_key=${API_KEY}&language=${LANG}&append_to_response=videos&include_video_language=en,id`);
+                return await res.json();
+            } catch (e) { return null; }
+        }
+
+        async function fetchAnilistById(id) {
+            const q = `query ($id: Int) { Media (id: $id, type: ANIME) { id title{romaji english} coverImage{extraLarge} bannerImage description averageScore startDate{year} genres duration trailer{id site} } }`;
+            try {
+                const res = await fetch(ANILIST_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: q, variables: { id } })
+                });
+                return (await res.json()).data.Media;
+            } catch (e) { return null; }
+        }
+
+        // --- LOGIC ---
+        async function loadWatchlist() {
+            try {
+                const data = await getWatchlist();
+
+                if (!data.success || !data.watchlist.length) {
+                    allWatchlistData = [];
+                    renderList([]);
+                    return;
+                }
+
+                // Fetch Detail Paralel
+                const promises = data.watchlist.map(async (item) => {
+                    if (item.type === 'anime') {
+                        const ani = await fetchAnilistById(item.id);
+                        if (ani) {
+                            return {
+                                id: ani.id,
+                                title: ani.title.english || ani.title.romaji,
+                                poster: ani.coverImage.extraLarge,
+                                backdrop: ani.bannerImage || ani.coverImage.extraLarge,
+                                rating: (ani.averageScore / 10).toFixed(1),
+                                year: ani.startDate.year,
+                                overview: ani.description?.replace(/<[^>]*>/g, '') || 'Sinopsis tidak tersedia.',
+                                media_type: 'anime',
+                                genres: ani.genres,
+                                trailer: ani.trailer,
+                                duration: ani.duration,
+                                is_watched: item.is_watched || false
+                            };
+                        }
+                    } else {
+                        const tmdb = await fetchTMDb(`/${item.type}/${item.id}`);
+                        if (tmdb) {
+                            if (!tmdb.overview) {
+                                try { const en = await (await fetch(`${BASE_URL}/${item.type}/${item.id}?api_key=${API_KEY}&language=en-US`)).json(); tmdb.overview = en.overview; tmdb.tagline = tmdb.tagline || en.tagline; } catch (e) { }
+                            }
+                            return {
+                                id: tmdb.id,
+                                title: tmdb.title || tmdb.name,
+                                poster: tmdb.poster_path ? IMG_URL + tmdb.poster_path : null,
+                                backdrop: tmdb.backdrop_path ? BACK_URL + tmdb.backdrop_path : null,
+                                rating: tmdb.vote_average.toFixed(1),
+                                year: (tmdb.release_date || tmdb.first_air_date || '').split('-')[0],
+                                overview: tmdb.overview,
+                                media_type: item.type,
+                                genres: tmdb.genres.map(g => g.name),
+                                videos: tmdb.videos,
+                                tagline: tmdb.tagline,
+                                runtime: tmdb.runtime,
+                                episode_run_time: tmdb.episode_run_time,
+                                raw: tmdb,
+                                is_watched: item.is_watched || false
+                            };
+                        }
+                    }
+                    return null;
+                });
+
+                const results = await Promise.all(promises);
+                allWatchlistData = results.filter(i => i !== null);
+                displayedData = allWatchlistData;
+                renderList(displayedData);
+
+            } catch (e) {
+                console.error(e);
+                grid.innerHTML = '<p class="col-span-full text-center text-red-400">Gagal memuat watchlist.</p>';
+            }
+        }
+
+        function renderList(items) {
+            grid.innerHTML = '';
+            if (items.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center py-10"><p class="text-gray-400 text-lg mb-4">Tidak ada item.</p><a href="/index.html" class="bg-yellow-500 text-gray-900 px-6 py-2 rounded-full font-bold">Cari Film/Anime</a></div>';
+                return;
+            }
+
+            items.forEach(item => {
+                const poster = item.poster || 'https://placehold.co/500x750?text=No+Image';
+                const watchedBadge = item.is_watched
+                    ? '<div class="absolute bottom-2 left-2 bg-green-600 text-white px-2 py-1 rounded text-xs font-bold flex items-center gap-1"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Ditonton</div>'
+                    : '<div class="absolute bottom-2 left-2 bg-gray-600/80 text-gray-300 px-2 py-1 rounded text-xs font-bold">⏳ Belum</div>';
+                const div = document.createElement('div');
+                div.className = 'bg-gray-800 rounded-xl overflow-hidden shadow-lg hover:scale-105 transition cursor-pointer group relative';
+                div.innerHTML = `
+                    <div class="relative aspect-[2/3]">
+                        <img src="${poster}" class="w-full h-full object-cover ${item.is_watched ? 'opacity-70' : ''}">
+                        <div class="absolute top-2 right-2 bg-black/70 px-2 py-1 rounded text-yellow-400 text-xs font-bold">★ ${item.rating}</div>
+                        <div class="absolute top-2 left-2 bg-red-600 text-white p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-red-700 z-20 shadow-lg delete-btn" title="Hapus">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </div>
+                        ${watchedBadge}
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-white truncate">${item.title}</h3>
+                        <div class="flex justify-between items-center mt-2 text-xs text-gray-400">
+                            <span>${item.year || '????'}</span>
+                            <span class="uppercase border border-gray-600 px-1 rounded">${item.media_type}</span>
+                        </div>
+                    </div>
+                `;
+
+                div.onclick = (e) => {
+                    if (e.target.closest('.delete-btn')) {
+                        e.stopPropagation();
+                        deleteItem(item.id, item.media_type);
+                    } else {
+                        openModal(item);
+                    }
+                };
+
+                grid.appendChild(div);
+            });
+        }
+
+        // --- FILTERS ---
+        window.filterType = (type, label) => {
+            document.getElementById('type-label').innerText = label;
+            document.getElementById('type-menu').classList.add('hidden');
+
+            if (type === 'all') displayedData = allWatchlistData;
+            else displayedData = allWatchlistData.filter(i => i.media_type === type);
+
+            renderList(displayedData);
+        };
+
+        window.filterWatched = (status, label) => {
+            document.getElementById('type-label').innerText = label;
+            document.getElementById('type-menu').classList.add('hidden');
+
+            if (status === 'watched') {
+                displayedData = allWatchlistData.filter(i => i.is_watched === true);
+            } else {
+                displayedData = allWatchlistData.filter(i => i.is_watched === false);
+            }
+
+            renderList(displayedData);
+        };
+
+        // Pencarian Lokal
+        document.getElementById('search-button').onclick = () => doSearch();
+        document.getElementById('search-input').onkeyup = (e) => e.key === 'Enter' && doSearch();
+
+        function doSearch() {
+            const q = document.getElementById('search-input').value.toLowerCase();
+            if (!q) {
+                displayedData = allWatchlistData;
+            } else {
+                displayedData = allWatchlistData.filter(i => i.title.toLowerCase().includes(q));
+            }
+            renderList(displayedData);
+        }
+
+        // --- ACTIONS ---
+        async function deleteItem(id, type) {
+            if (!confirm("Hapus dari watchlist?")) return;
+
+            const result = await removeFromWatchlist(id, type);
+            if (result.success) {
+                allWatchlistData = allWatchlistData.filter(i => !(i.id == id && i.media_type == type));
+                displayedData = displayedData.filter(i => !(i.id == id && i.media_type == type));
+                renderList(displayedData);
+                showToast('Item berhasil dihapus');
+            } else {
+                showToast('Gagal menghapus.', true);
+            }
+        }
+
+        // --- MODAL ---
+        const trailerBox = document.getElementById('modal-trailer-container');
+        const trailerFrame = document.getElementById('modal-trailer-iframe');
+        const playBtn = document.getElementById('play-trailer-btn');
+        const removeBtn = document.getElementById('remove-watchlist-btn');
+
+        function openModal(item) {
+            trailerBox.classList.add('hidden');
+            trailerFrame.src = '';
+            playBtn.classList.add('hidden');
+            document.getElementById('modal-tagline').classList.add('hidden');
+            document.getElementById('modal-runtime').classList.add('hidden');
+            document.getElementById('modal-genre-top').classList.add('hidden');
+
+            document.body.classList.add('overflow-hidden');
+
+            const oldRemoveBtn = document.getElementById('remove-watchlist-btn');
+            const newRemoveBtn = oldRemoveBtn.cloneNode(true);
+            oldRemoveBtn.parentNode.replaceChild(newRemoveBtn, oldRemoveBtn);
+
+            const oldPlayBtn = document.getElementById('play-trailer-btn');
+            const newPlayBtn = oldPlayBtn.cloneNode(true);
+            oldPlayBtn.parentNode.replaceChild(newPlayBtn, oldPlayBtn);
+
+            const oldWatchedBtn = document.getElementById('toggle-watched-btn');
+            const newWatchedBtn = oldWatchedBtn.cloneNode(true);
+            oldWatchedBtn.parentNode.replaceChild(newWatchedBtn, oldWatchedBtn);
+
+            const currentRemoveBtn = document.getElementById('remove-watchlist-btn');
+            const currentPlayBtn = document.getElementById('play-trailer-btn');
+            const currentWatchedBtn = document.getElementById('toggle-watched-btn');
+            const watchedText = document.getElementById('toggle-watched-text');
+
+            // Set watched button state
+            if (item.is_watched) {
+                currentWatchedBtn.classList.remove('bg-green-700', 'border-green-600', 'hover:bg-green-600');
+                currentWatchedBtn.classList.add('bg-gray-600', 'border-gray-500', 'hover:bg-gray-500');
+                watchedText.textContent = 'Tandai Belum Ditonton';
+            } else {
+                currentWatchedBtn.classList.remove('bg-gray-600', 'border-gray-500', 'hover:bg-gray-500');
+                currentWatchedBtn.classList.add('bg-green-700', 'border-green-600', 'hover:bg-green-600');
+                watchedText.textContent = 'Tandai Sudah Ditonton';
+            }
+
+            document.getElementById('modal-title').textContent = item.title;
+            document.getElementById('modal-rating').textContent = `★ ${item.rating}`;
+            document.getElementById('modal-overview').textContent = item.overview;
+            document.getElementById('modal-release-date').textContent = item.year || '????';
+
+            document.getElementById('modal-poster').src = item.poster || 'https://placehold.co/500x750';
+            document.getElementById('modal-backdrop-bg').style.backgroundImage = item.backdrop ? `url(${item.backdrop})` : 'none';
+
+            if (item.genres && item.genres.length > 0) {
+                const genreEl = document.getElementById('modal-genre-top');
+                genreEl.textContent = item.genres.slice(0, 2).join(', ');
+                genreEl.classList.remove('hidden');
+            }
+
+            let durationStr = '';
+            if (item.media_type === 'movie' && item.runtime) {
+                const h = Math.floor(item.runtime / 60);
+                const m = item.runtime % 60;
+                durationStr = h > 0 ? `${h}j ${m}m` : `${m}m`;
+            } else if (item.media_type === 'tv' && item.episode_run_time && item.episode_run_time.length > 0) {
+                durationStr = `${item.episode_run_time[0]}m / eps`;
+            } else if (item.media_type === 'anime' && item.duration) {
+                durationStr = `${item.duration}m / eps`;
+            }
+
+            if (durationStr) {
+                const rtEl = document.getElementById('modal-runtime');
+                rtEl.textContent = durationStr;
+                rtEl.classList.remove('hidden');
+            }
+
+            if (item.tagline) {
+                document.getElementById('modal-tagline').textContent = `"${item.tagline}"`;
+                document.getElementById('modal-tagline').classList.remove('hidden');
+            }
+
+            const gContainer = document.getElementById('modal-genres'); gContainer.innerHTML = '';
+            if (item.genres) item.genres.forEach(g => {
+                const s = document.createElement('span');
+                s.className = "bg-gray-700 text-gray-300 px-3 py-1 rounded-full text-sm font-medium";
+                s.textContent = g;
+                gContainer.appendChild(s);
+            });
+
+            let vKey = null;
+            if (item.media_type === 'anime' && item.trailer?.site === 'youtube') vKey = item.trailer.id;
+            else if (item.videos?.results) {
+                const t = item.videos.results.find(v => v.site === 'YouTube' && v.type === 'Trailer') || item.videos.results.find(v => v.site === 'YouTube');
+                if (t) vKey = t.key;
+            }
+
+            if (vKey) {
+                currentPlayBtn.classList.remove('hidden');
+                currentPlayBtn.onclick = () => {
+                    trailerBox.classList.remove('hidden');
+                    trailerFrame.src = `https://www.youtube.com/embed/${vKey}?autoplay=1`;
+                }
+            }
+
+            currentRemoveBtn.onclick = () => {
+                deleteItem(item.id, item.media_type);
+                closeModalFunc();
+            };
+
+            currentWatchedBtn.onclick = async () => {
+                const newStatus = !item.is_watched;
+                const result = await toggleWatched(item.id, item.media_type, newStatus);
+                if (result.success) {
+                    // Update local data
+                    item.is_watched = newStatus;
+                    const idx = allWatchlistData.findIndex(i => i.id == item.id && i.media_type == item.media_type);
+                    if (idx !== -1) allWatchlistData[idx].is_watched = newStatus;
+
+                    renderList(displayedData);
+                    closeModalFunc();
+                    showToast(result.message);
+                } else {
+                    showToast(result.message || 'Gagal mengupdate status', true);
+                }
+            };
+
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+        }
+
+        function closeModalFunc() {
+            document.body.classList.remove('overflow-hidden');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                trailerFrame.src = '';
+                trailerBox.classList.add('hidden');
+            }, 300);
+        }
+
+        document.getElementById('modal-close-btn').onclick = closeModalFunc;
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === document.getElementById('modal-backdrop-bg') || e.target === modal) {
+                closeModalFunc();
+            }
+        });
+
+        // Dropdown Logic
+        const typeBtn = document.getElementById('type-button');
+        const typeMenu = document.getElementById('type-menu');
+
+        typeBtn.onclick = (e) => { e.stopPropagation(); typeMenu.classList.toggle('hidden'); };
+
+        window.onclick = () => {
+            typeMenu.classList.add('hidden');
+        };
+
+        // Initialize
+        async function init() {
+            // Check auth - if not logged in, redirect
+            const user = await requireLogin();
+            if (!user) return;
+
+            // Update navbar
+            await updateNavbar();
+
+            // Load watchlist
+            loadWatchlist();
+        }
+
+        init();
+
+    </script>
+</body>
+
+</html>

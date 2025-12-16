@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyWatchlist - Catat Perjalanan Menontonmu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out;
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hero-bg {
+            background-color: #111827;
+            background-image: radial-gradient(#374151 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .marquee-container {
+            overflow: hidden;
+            position: relative;
+            white-space: nowrap;
+        }
+
+        .marquee-track {
+            display: flex;
+            gap: 1.5rem;
+            width: max-content;
+            animation: marquee 50s linear infinite;
+        }
+
+        .marquee-track:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes marquee {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        #mobile-menu {
+            transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        #mobile-menu.open {
+            max-height: 400px;
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-white antialiased">
+
+    <!-- NAVBAR -->
+    <nav class="bg-gray-900/90 backdrop-blur-md fixed w-full z-50 border-b border-gray-800">
+        <div class="container mx-auto px-4 md:px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2 group cursor-pointer z-50"
+                    onclick="window.location.href='/index.html'">
+                    <div
+                        class="w-10 h-10 bg-yellow-500 rounded-lg flex items-center justify-center text-gray-900 transform group-hover:rotate-3 transition duration-300">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z">
+                            </path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight">My<span
+                            class="text-yellow-500">Watchlist</span></span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#features" class="text-gray-300 hover:text-white transition">Fitur</a>
+                    <a href="#preview" class="text-gray-300 hover:text-white transition">Preview</a>
+                    <a href="/index.html" class="text-gray-300 hover:text-white transition">Cari Film</a>
+                </div>
+
+                <div id="nav-auth-buttons" class="hidden md:flex items-center space-x-4">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+
+                <button id="mobile-menu-btn" class="md:hidden text-gray-300 hover:text-white focus:outline-none z-50">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="bg-gray-800 border-b border-gray-700 md:hidden">
+            <div class="container mx-auto px-4 py-4 flex flex-col space-y-4">
+                <a href="#features" class="text-gray-300 hover:text-yellow-500 py-2 border-b border-gray-700">Fitur</a>
+                <a href="#preview" class="text-gray-300 hover:text-yellow-500 py-2 border-b border-gray-700">Preview</a>
+                <div id="mobile-auth-buttons"></div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero-bg min-h-screen flex items-center pt-28 pb-12 relative overflow-hidden">
+        <div
+            class="absolute top-20 left-0 w-72 h-72 bg-yellow-500 rounded-full mix-blend-multiply filter blur-3xl opacity-10">
+        </div>
+        <div
+            class="absolute bottom-20 right-0 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-10">
+        </div>
+
+        <div class="container mx-auto px-4 md:px-6 relative z-10">
+            <div class="flex flex-col md:flex-row items-center gap-12">
+
+                <div class="w-full md:w-1/2 text-center md:text-left fade-up">
+                    <div class="inline-block bg-gray-800 rounded-full px-4 py-1.5 border border-gray-700 mb-6">
+                        <span class="text-yellow-400 text-xs font-bold tracking-wider uppercase">🎉 Versi Terbaru
+                            Tersedia</span>
+                    </div>
+                    <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-6">
+                        Satu Tempat untuk <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-600">Semua
+                            Tontonanmu.</span>
+                    </h1>
+                    <p class="text-gray-400 text-lg mb-8 leading-relaxed">
+                        Jangan pernah lupa episode terakhir atau film yang ingin kamu tonton. Integrasi langsung dengan
+                        <b>TMDB</b> & <b>AniList</b>.
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4">
+                        <a href="/index.html"
+                            class="w-full sm:w-auto px-8 py-4 bg-yellow-500 hover:bg-yellow-400 text-gray-900 rounded-full font-bold text-lg transition shadow-lg flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z">
+                                </path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Coba Sekarang
+                        </a>
+                        <a href="#features"
+                            class="w-full sm:w-auto px-8 py-4 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white rounded-full font-bold text-lg transition flex items-center justify-center">
+                            Pelajari Lebih Lanjut
+                        </a>
+                    </div>
+                </div>
+
+                <div class="w-full md:w-1/2 fade-up relative" style="transition-delay: 200ms;">
+                    <div class="relative pb-8 md:pb-0 px-2">
+                        <div
+                            class="bg-gray-800 border border-gray-700 rounded-2xl p-3 md:p-4 shadow-2xl transform rotate-2 hover:rotate-0 transition duration-500">
+                            <div class="flex items-center space-x-2 mb-4 px-2">
+                                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                                <div class="ml-4 w-full h-2 bg-gray-700 rounded-full opacity-30"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 md:gap-4">
+                                <div class="bg-gray-900 rounded-lg overflow-hidden relative group">
+                                    <img src="https://image.tmdb.org/t/p/w500/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg"
+                                        class="w-full h-24 md:h-32 object-cover opacity-80" alt="Mockup">
+                                    <div
+                                        class="absolute top-1 right-1 bg-yellow-500 text-black text-xs font-bold px-1.5 py-0.5 rounded">
+                                        ★ 9.2</div>
+                                    <div class="p-2 md:p-3">
+                                        <div class="text-xs md:text-sm font-bold text-white truncate">Shawshank..</div>
+                                        <div class="text-xs text-gray-500">1994</div>
+                                    </div>
+                                </div>
+                                <div class="bg-gray-900 rounded-lg overflow-hidden relative group">
+                                    <img src="https://image.tmdb.org/t/p/w500/3bhkrj58Vtu7enYsRolD1fZdja1.jpg"
+                                        class="w-full h-24 md:h-32 object-cover opacity-80" alt="Mockup">
+                                    <div
+                                        class="absolute top-1 right-1 bg-yellow-500 text-black text-xs font-bold px-1.5 py-0.5 rounded">
+                                        ★ 8.7</div>
+                                    <div class="p-2 md:p-3">
+                                        <div class="text-xs md:text-sm font-bold text-white truncate">Godfather</div>
+                                        <div class="text-xs text-gray-500">1972</div>
+                                    </div>
+                                </div>
+                                <div class="bg-gray-900 rounded-lg overflow-hidden relative group">
+                                    <img src="https://image.tmdb.org/t/p/w500/kXfqcdQKsToO0WCG8Lt69MtYm8Q.jpg"
+                                        class="w-full h-24 md:h-32 object-cover opacity-80" alt="Mockup">
+                                    <div
+                                        class="absolute top-1 right-1 bg-yellow-500 text-black text-xs font-bold px-1.5 py-0.5 rounded">
+                                        ★ 8.4</div>
+                                    <div class="p-2 md:p-3">
+                                        <div class="text-xs md:text-sm font-bold text-white truncate">Interstellar</div>
+                                        <div class="text-xs text-gray-500">2014</div>
+                                    </div>
+                                </div>
+                                <div class="bg-gray-900 rounded-lg overflow-hidden relative group">
+                                    <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx153518-7F4J32p3812V.jpg"
+                                        class="w-full h-24 md:h-32 object-cover opacity-80" alt="Mockup">
+                                    <div
+                                        class="absolute top-1 right-1 bg-pink-500 text-white text-xs font-bold px-1.5 py-0.5 rounded">
+                                        ★ 8.5</div>
+                                    <div class="p-2 md:p-3">
+                                        <div class="text-xs md:text-sm font-bold text-white truncate">SPY x FAMILY</div>
+                                        <div class="text-xs text-gray-500">Anime</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute -bottom-2 -left-2 md:-bottom-6 md:-left-6 bg-gray-800 border border-gray-600 p-3 md:p-4 rounded-xl shadow-xl flex items-center gap-3 animate-bounce z-20 w-max max-w-[90%]"
+                            style="animation-duration: 3s;">
+                            <div class="bg-green-500/20 p-1.5 md:p-2 rounded-lg text-green-500 flex-shrink-0">
+                                <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-400">Notifikasi</p>
+                                <p class="font-bold text-white text-sm">Telah ditambahkan!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section id="features" class="py-16 md:py-24 bg-gray-800 relative">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="text-center mb-12 max-w-2xl mx-auto fade-up">
+                <h2 class="text-2xl md:text-4xl font-bold mb-4">Semua yang Kamu Butuhkan</h2>
+                <p class="text-gray-400">Kami menggabungkan database film terbesar dengan kemudahan penggunaan.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6 md:gap-8">
+                <div
+                    class="bg-gray-900 p-6 md:p-8 rounded-2xl border border-gray-700 hover:border-yellow-500 transition duration-300 group fade-up">
+                    <div
+                        class="w-12 h-12 md:w-14 md:h-14 bg-gray-800 rounded-xl flex items-center justify-center text-yellow-500 mb-4 md:mb-6 group-hover:scale-110 transition">
+                        <svg class="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg md:text-xl font-bold text-white mb-2">Database Film & TV</h3>
+                    <p class="text-gray-400">Terhubung langsung dengan <b>TMDB API</b>. Dapatkan informasi terupdate
+                        secara instan.</p>
+                </div>
+                <div
+                    class="bg-gray-900 p-6 md:p-8 rounded-2xl border border-gray-700 hover:border-pink-500 transition duration-300 group fade-up">
+                    <div
+                        class="w-12 h-12 md:w-14 md:h-14 bg-gray-800 rounded-xl flex items-center justify-center text-pink-500 mb-4 md:mb-6 group-hover:scale-110 transition">
+                        <svg class="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg md:text-xl font-bold text-white mb-2">Koleksi Anime</h3>
+                    <p class="text-gray-400">Integrasi dengan <b>AniList</b> memastikan kamu tidak ketinggalan anime
+                        favorit.</p>
+                </div>
+                <div
+                    class="bg-gray-900 p-6 md:p-8 rounded-2xl border border-gray-700 hover:border-green-500 transition duration-300 group fade-up">
+                    <div
+                        class="w-12 h-12 md:w-14 md:h-14 bg-gray-800 rounded-xl flex items-center justify-center text-green-500 mb-4 md:mb-6 group-hover:scale-110 transition">
+                        <svg class="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg md:text-xl font-bold text-white mb-2">Personal Watchlist</h3>
+                    <p class="text-gray-400">Simpan apa yang ingin kamu tonton. Data tersimpan aman di akunmu.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PREVIEW SECTION -->
+    <section id="preview" class="py-16 md:py-24 bg-gray-900 relative overflow-hidden">
+        <div class="container mx-auto px-4 md:px-6 mb-8 md:mb-12">
+            <div class="border-b border-gray-800 pb-4 md:pb-6 fade-up">
+                <h2 class="text-2xl md:text-3xl font-bold text-white border-l-4 border-yellow-500 pl-4">Sedang Populer
+                </h2>
+                <p class="text-gray-400 mt-2 pl-5">Intip apa yang sedang banyak ditonton pengguna kami.</p>
+            </div>
+        </div>
+
+        <div class="relative w-full marquee-container fade-up">
+            <div
+                class="absolute inset-y-0 left-0 w-12 md:w-40 bg-gradient-to-r from-gray-900 to-transparent z-10 pointer-events-none">
+            </div>
+            <div
+                class="absolute inset-y-0 right-0 w-12 md:w-40 bg-gradient-to-l from-gray-900 to-transparent z-10 pointer-events-none">
+            </div>
+
+            <div class="marquee-track py-4">
+                <div class="w-36 md:w-60 flex-shrink-0 relative group cursor-pointer">
+                    <div
+                        class="aspect-[2/3] bg-gray-800 rounded-xl overflow-hidden border border-gray-800 group-hover:border-yellow-500 transition">
+                        <img src="https://image.tmdb.org/t/p/w500/hu40Uxp9WtpL34jv3zyWLb5zEVY.jpg"
+                            class="w-full h-full object-cover transition duration-300 group-hover:scale-110 opacity-90 group-hover:opacity-100">
+                    </div>
+                    <div class="mt-2 md:mt-3 px-1">
+                        <h4 class="text-white font-bold truncate">No Time to Die</h4><span
+                            class="text-xs text-yellow-500">★ 7.6</span>
+                    </div>
+                </div>
+                <div class="w-36 md:w-60 flex-shrink-0 relative group cursor-pointer">
+                    <div
+                        class="aspect-[2/3] bg-gray-800 rounded-xl overflow-hidden border border-gray-800 group-hover:border-yellow-500 transition">
+                        <img src="https://image.tmdb.org/t/p/w500/rjkmN1dniUHVYAtwuV3Tji7FsDO.jpg"
+                            class="w-full h-full object-cover transition duration-300 group-hover:scale-110 opacity-90 group-hover:opacity-100">
+                    </div>
+                    <div class="mt-2 md:mt-3 px-1">
+                        <h4 class="text-white font-bold truncate">Venom: Carnage</h4><span
+                            class="text-xs text-yellow-500">★ 7.2</span>
+                    </div>
+                </div>
+                <div class="w-36 md:w-60 flex-shrink-0 relative group cursor-pointer">
+                    <div
+                        class="aspect-[2/3] bg-gray-800 rounded-xl overflow-hidden border border-gray-800 group-hover:border-yellow-500 transition">
+                        <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx153518-7F4J32p3812V.jpg"
+                            class="w-full h-full object-cover transition duration-300 group-hover:scale-110 opacity-90 group-hover:opacity-100">
+                    </div>
+                    <div class="mt-2 md:mt-3 px-1">
+                        <h4 class="text-white font-bold truncate">SPY x FAMILY</h4><span class="text-xs text-pink-500">★
+                            8.5</span>
+                    </div>
+                </div>
+                <div class="w-36 md:w-60 flex-shrink-0 relative group cursor-pointer">
+                    <div
+                        class="aspect-[2/3] bg-gray-800 rounded-xl overflow-hidden border border-gray-800 group-hover:border-yellow-500 transition">
+                        <img src="https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg"
+                            class="w-full h-full object-cover transition duration-300 group-hover:scale-110 opacity-90 group-hover:opacity-100">
+                    </div>
+                    <div class="mt-2 md:mt-3 px-1">
+                        <h4 class="text-white font-bold truncate">Spider-Man: NWH</h4><span
+                            class="text-xs text-yellow-500">★ 8.2</span>
+                    </div>
+                </div>
+                <div class="w-36 md:w-60 flex-shrink-0 relative group cursor-pointer">
+                    <div
+                        class="aspect-[2/3] bg-gray-800 rounded-xl overflow-hidden border border-gray-800 group-hover:border-yellow-500 transition">
+                        <img src="https://image.tmdb.org/t/p/w500/z2yhugUHMPQlDiI50LI9vfVTXv0.jpg"
+                            class="w-full h-full object-cover transition duration-300 group-hover:scale-110 opacity-90 group-hover:opacity-100">
+                    </div>
+                    <div class="mt-2 md:mt-3 px-1">
+                        <h4 class="text-white font-bold truncate">Encanto</h4><span class="text-xs text-yellow-500">★
+                            7.8</span>
+                    </div>
+                </div>
+                <div class="w-36 md:w-60 flex-shrink-0 relative group cursor-pointer">
+                    <div
+                        class="aspect-[2/3] bg-gray-800 rounded-xl overflow-hidden border border-gray-800 group-hover:border-yellow-500 transition">
+                        <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx113415-bbBWj4pEFseh.jpg"
+                            class="w-full h-full object-cover transition duration-300 group-hover:scale-110 opacity-90 group-hover:opacity-100">
+                    </div>
+                    <div class="mt-2 md:mt-3 px-1">
+                        <h4 class="text-white font-bold truncate">Jujutsu Kaisen</h4><span
+                            class="text-xs text-pink-500">★ 8.8</span>
+                    </div>
+                </div>
+                <!-- Duplicate set for seamless loop -->
+                <div class="w-36 md:w-60 flex-shrink-0 relative group cursor-pointer">
+                    <div
+                        class="aspect-[2/3] bg-gray-800 rounded-xl overflow-hidden border border-gray-800 group-hover:border-yellow-500 transition">
+                        <img src="https://image.tmdb.org/t/p/w500/hu40Uxp9WtpL34jv3zyWLb5zEVY.jpg"
+                            class="w-full h-full object-cover transition duration-300 group-hover:scale-110 opacity-90 group-hover:opacity-100">
+                    </div>
+                    <div class="mt-2 md:mt-3 px-1">
+                        <h4 class="text-white font-bold truncate">No Time to Die</h4><span
+                            class="text-xs text-yellow-500">★ 7.6</span>
+                    </div>
+                </div>
+                <div class="w-36 md:w-60 flex-shrink-0 relative group cursor-pointer">
+                    <div
+                        class="aspect-[2/3] bg-gray-800 rounded-xl overflow-hidden border border-gray-800 group-hover:border-yellow-500 transition">
+                        <img src="https://image.tmdb.org/t/p/w500/rjkmN1dniUHVYAtwuV3Tji7FsDO.jpg"
+                            class="w-full h-full object-cover transition duration-300 group-hover:scale-110 opacity-90 group-hover:opacity-100">
+                    </div>
+                    <div class="mt-2 md:mt-3 px-1">
+                        <h4 class="text-white font-bold truncate">Venom: Carnage</h4><span
+                            class="text-xs text-yellow-500">★ 7.2</span>
+                    </div>
+                </div>
+                <div class="w-36 md:w-60 flex-shrink-0 relative group cursor-pointer">
+                    <div
+                        class="aspect-[2/3] bg-gray-800 rounded-xl overflow-hidden border border-gray-800 group-hover:border-yellow-500 transition">
+                        <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx153518-7F4J32p3812V.jpg"
+                            class="w-full h-full object-cover transition duration-300 group-hover:scale-110 opacity-90 group-hover:opacity-100">
+                    </div>
+                    <div class="mt-2 md:mt-3 px-1">
+                        <h4 class="text-white font-bold truncate">SPY x FAMILY</h4><span class="text-xs text-pink-500">★
+                            8.5</span>
+                    </div>
+                </div>
+                <div class="w-36 md:w-60 flex-shrink-0 relative group cursor-pointer">
+                    <div
+                        class="aspect-[2/3] bg-gray-800 rounded-xl overflow-hidden border border-gray-800 group-hover:border-yellow-500 transition">
+                        <img src="https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg"
+                            class="w-full h-full object-cover transition duration-300 group-hover:scale-110 opacity-90 group-hover:opacity-100">
+                    </div>
+                    <div class="mt-2 md:mt-3 px-1">
+                        <h4 class="text-white font-bold truncate">Spider-Man: NWH</h4><span
+                            class="text-xs text-yellow-500">★ 8.2</span>
+                    </div>
+                </div>
+                <div class="w-36 md:w-60 flex-shrink-0 relative group cursor-pointer">
+                    <div
+                        class="aspect-[2/3] bg-gray-800 rounded-xl overflow-hidden border border-gray-800 group-hover:border-yellow-500 transition">
+                        <img src="https://image.tmdb.org/t/p/w500/z2yhugUHMPQlDiI50LI9vfVTXv0.jpg"
+                            class="w-full h-full object-cover transition duration-300 group-hover:scale-110 opacity-90 group-hover:opacity-100">
+                    </div>
+                    <div class="mt-2 md:mt-3 px-1">
+                        <h4 class="text-white font-bold truncate">Encanto</h4><span class="text-xs text-yellow-500">★
+                            7.8</span>
+                    </div>
+                </div>
+                <div class="w-36 md:w-60 flex-shrink-0 relative group cursor-pointer">
+                    <div
+                        class="aspect-[2/3] bg-gray-800 rounded-xl overflow-hidden border border-gray-800 group-hover:border-yellow-500 transition">
+                        <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx113415-bbBWj4pEFseh.jpg"
+                            class="w-full h-full object-cover transition duration-300 group-hover:scale-110 opacity-90 group-hover:opacity-100">
+                    </div>
+                    <div class="mt-2 md:mt-3 px-1">
+                        <h4 class="text-white font-bold truncate">Jujutsu Kaisen</h4><span
+                            class="text-xs text-pink-500">★ 8.8</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-800 border-t border-gray-700 pt-8 md:pt-12 pb-6">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-6 md:mb-0 text-center md:text-left">
+                    <span class="text-xl md:text-2xl font-bold tracking-tight">My<span
+                            class="text-yellow-500">Watchlist</span></span>
+                    <p class="text-gray-500 text-sm mt-2">Made for movie & anime lovers.</p>
+                </div>
+                <div class="flex space-x-6 text-gray-400 text-sm">
+                    <a href="#" class="hover:text-white transition">Privacy</a>
+                    <a href="#" class="hover:text-white transition">Terms</a>
+                    <a href="#" class="hover:text-white transition">Github</a>
+                </div>
+            </div>
+            <div class="mt-8 border-t border-gray-700 pt-6 text-center text-gray-600 text-sm">
+                &copy; 2025 MyWatchlist. Data disediakan oleh TMDB & AniList.
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/js/api.js"></script>
+    <script>
+        // Mobile Menu Logic
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('open');
+        });
+
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('open');
+            });
+        });
+
+        // Fade Up Animation
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.1 };
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-up').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Auth buttons
+        async function updateAuthButtons() {
+            const auth = await checkAuth();
+            const desktopContainer = document.getElementById('nav-auth-buttons');
+            const mobileContainer = document.getElementById('mobile-auth-buttons');
+
+            if (auth.loggedin) {
+                desktopContainer.innerHTML = `
+                    <a href="/index.html" class="bg-yellow-500 hover:bg-yellow-400 text-gray-900 px-5 py-2.5 rounded-full font-bold transition transform hover:scale-105 shadow-lg shadow-yellow-500/20">
+                        Coba Sekarang
+                    </a>
+                `;
+                mobileContainer.innerHTML = `
+                    <a href="/index.html" class="bg-yellow-500 text-gray-900 px-5 py-3 rounded-lg font-bold text-center hover:bg-yellow-400 block">
+                        Ke Dashboard
+                    </a>
+                `;
+            } else {
+                desktopContainer.innerHTML = `
+                    <a href="/login.html" class="text-gray-300 hover:text-white font-medium">Masuk</a>
+                    <a href="/login.html" class="bg-yellow-500 hover:bg-yellow-400 text-gray-900 px-5 py-2.5 rounded-full font-bold transition transform hover:scale-105 shadow-lg shadow-yellow-500/20">
+                        Mulai Sekarang
+                    </a>
+                `;
+                mobileContainer.innerHTML = `
+                    <a href="/login.html" class="text-gray-300 hover:text-yellow-500 py-2 border-b border-gray-700 block">Masuk</a>
+                    <a href="/login.html" class="bg-yellow-500 text-gray-900 px-5 py-3 rounded-lg font-bold text-center hover:bg-yellow-400 block mt-2">
+                        Mulai Sekarang
+                    </a>
+                `;
+            }
+        }
+
+        updateAuthButtons();
+    </script>
+</body>
+
+</html>

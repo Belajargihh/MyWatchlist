@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar | MyWatchlist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827;
+        }
+    </style>
+</head>
+
+<body class="font-inter">
+
+    <div class="min-h-screen flex items-center justify-center p-4">
+
+        <div
+            class="w-full max-w-6xl flex flex-col md:flex-row bg-gray-900 shadow-2xl rounded-2xl overflow-hidden border border-gray-700">
+
+            <div
+                class="w-full md:w-1/2 p-8 md:p-12 bg-gray-800 text-white flex flex-col justify-center relative overflow-hidden min-h-[400px]">
+
+                <div class="text-center">
+                    <img src="/assets/img/logo1.png" alt="MyWatchlist Logo"
+                        class="w-24 h-24 object-contain mx-auto mb-4"
+                        onerror="this.src='https://placehold.co/96x96/374151/FFF?text=Logo'; this.onerror=null;">
+                </div>
+
+                <div class="mt-6">
+                    <h2 class="text-3xl font-bold text-yellow-400">Bergabung dengan MyWatchlist</h2>
+                    <p class="mt-4 text-gray-400">
+                        Buat akun Anda sekarang untuk mulai membuat, menyimpan, dan melacak semua film dan acara TV yang
+                        ingin Anda tonton!
+                    </p>
+                </div>
+            </div>
+
+            <div class="w-full md:w-1/2 p-8 md:p-12">
+                <h1 class="text-3xl font-bold text-white">Buat Akun Baru</h1>
+                <p class="text-gray-400 mt-2">Daftar dengan cepat untuk memulai.</p>
+
+                <div id="message-container" class="hidden p-4 rounded-lg mt-6"></div>
+
+                <form id="registration-form" class="space-y-5 mt-6">
+
+                    <div>
+                        <label for="nama" class="block text-sm font-medium text-gray-300">Nama Lengkap</label>
+                        <input type="text" id="nama" name="nama" required
+                            class="mt-1 block w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent sm:text-sm text-white">
+                    </div>
+
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-gray-300">Username</label>
+                        <input type="text" id="username" name="username" required
+                            class="mt-1 block w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent sm:text-sm text-white">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-gray-300">Buat Kata
+                                Sandi</label>
+                            <input type="password" id="password" name="password" required
+                                class="mt-1 block w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent sm:text-sm text-white">
+                        </div>
+                        <div>
+                            <label for="konfirmasi_password" class="block text-sm font-medium text-gray-300">Konfirmasi
+                                Kata Sandi</label>
+                            <input type="password" id="konfirmasi_password" name="konfirmasi_password" required
+                                class="mt-1 block w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent sm:text-sm text-white">
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" id="submit-btn"
+                            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-sm font-medium text-gray-900 bg-yellow-500 hover:bg-yellow-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 transition duration-150 ease-in-out">
+                            Daftar Sekarang
+                        </button>
+                    </div>
+                </form>
+
+                <p class="text-center text-sm text-gray-400 mt-6">
+                    Sudah punya akun?
+                    <a href="/login.html" class="font-medium text-yellow-400 hover:text-yellow-300">
+                        Log in di sini
+                    </a>
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="/assets/js/api.js"></script>
+    <script>
+        const messageContainer = document.getElementById('message-container');
+        const form = document.getElementById('registration-form');
+        const submitBtn = document.getElementById('submit-btn');
+
+        function showMessage(message, isError = false) {
+            messageContainer.textContent = message;
+            messageContainer.classList.remove('hidden', 'bg-red-900', 'text-red-300', 'bg-green-900', 'text-green-300');
+
+            if (isError) {
+                messageContainer.classList.add('bg-red-900', 'text-red-300');
+            } else {
+                messageContainer.classList.add('bg-green-900', 'text-green-300');
+            }
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const nama = document.getElementById('nama').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const konfirmasi_password = document.getElementById('konfirmasi_password').value;
+
+            // Client-side validation
+            if (!nama || !username || !password || !konfirmasi_password) {
+                showMessage('Harap isi semua bidang yang wajib diisi.', true);
+                return;
+            }
+
+            if (password !== konfirmasi_password) {
+                showMessage('Kata sandi dan konfirmasi kata sandi tidak cocok.', true);
+                return;
+            }
+
+            // Disable button
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Memproses...';
+
+            try {
+                const result = await register(nama, username, password, konfirmasi_password);
+
+                if (result.success) {
+                    showMessage('Pendaftaran berhasil! Mengalihkan ke login...', false);
+                    setTimeout(() => {
+                        window.location.href = '/login.html?status=registrasi_sukses';
+                    }, 1000);
+                } else {
+                    showMessage(result.message || 'Pendaftaran gagal.', true);
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Daftar Sekarang';
+                }
+            } catch (error) {
+                showMessage('Terjadi kesalahan. Silakan coba lagi.', true);
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Daftar Sekarang';
+            }
+        });
+    </script>
+
+</body>
+
+</html>

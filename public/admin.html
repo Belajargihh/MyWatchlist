@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin | MyWatchlist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-white">
+
+    <nav class="bg-gray-800 text-white shadow-lg p-4 flex justify-between items-center">
+        <a href="/index.html" class="flex items-center space-x-2">
+            <img src="/assets/img/logo1.png" alt="MyWatchlist Logo" class="h-8 w-auto">
+        </a>
+        <div class="flex items-center space-x-4">
+            <span id="admin-greeting">Halo, Admin!</span>
+            <a href="#" onclick="logout(); return false;"
+                class="bg-red-600 hover:bg-red-700 px-3 py-1 rounded-full text-sm font-medium transition-colors duration-200">Logout</a>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4 md:p-8">
+
+        <h2 class="text-4xl font-extrabold text-white mb-8 border-l-4 border-yellow-400 pl-4">Panel Administrasi</h2>
+
+        <section class="mb-10">
+            <h3 class="text-2xl font-semibold mb-4 text-gray-300">Ringkasan Proyek</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg border-t-4 border-yellow-500">
+                    <p class="text-sm font-medium text-gray-400">Total Pengguna Terdaftar</p>
+                    <p class="text-4xl font-bold text-white mt-1" id="total-users">0</p>
+                    <p class="text-xs text-gray-500 mt-2" id="total-admin-text">Termasuk 0 Admin</p>
+                </div>
+
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg border-t-4 border-yellow-500">
+                    <p class="text-sm font-medium text-gray-400">Trending Global (Hari Ini)</p>
+                    <div id="trending-stats">
+                        <p class="text-xl font-bold text-white mt-1 animate-pulse">Memuat data...</p>
+                        <p class="text-xs text-gray-500 mt-2">Film terpopuler di TMDB saat ini.</p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg border-t-4 border-green-500">
+                    <p class="text-sm font-medium text-gray-400">Statistik Watchlist Terpopuler</p>
+                    <p class="text-xl font-bold text-gray-200 mt-3">Genre Terbanyak: Aksi (45%)</p>
+                    <div class="w-full bg-gray-700 rounded-full h-2.5 mt-2">
+                        <div class="bg-green-500 h-2.5 rounded-full" style="width: 45%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">Rata-Rata Rating Global: 7.2 / 10</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-10">
+            <h3 class="text-2xl font-semibold mb-4 text-gray-300">Manajemen Akses Pengguna</h3>
+
+            <div id="status-message" class="hidden p-3 rounded-lg mb-4 font-medium text-white"></div>
+
+            <div class="bg-gray-800 shadow-lg rounded-xl p-6 overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-700" id="user-table">
+                    <thead class="bg-gray-700">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                                ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                                Nama</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                                Username</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                                Peran (Role)</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                                Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-tbody" class="bg-gray-800 divide-y divide-gray-700">
+                        <tr>
+                            <td colspan="5" class="px-6 py-4 text-center text-gray-400">Memuat data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="/assets/js/api.js"></script>
+    <script>
+        const API_KEY = 'ff104e16921a56a7412d2543aaaca45f';
+        const BASE_URL = 'https://api.themoviedb.org/3';
+        const LANG = 'id-ID';
+
+        const statusMessage = document.getElementById('status-message');
+        let currentAdminId = null;
+
+        function showStatus(message, isError = false) {
+            statusMessage.textContent = message;
+            statusMessage.classList.remove('hidden', 'bg-red-900', 'bg-green-900');
+            statusMessage.classList.add(isError ? 'bg-red-900' : 'bg-green-900');
+            setTimeout(() => statusMessage.classList.add('hidden'), 5000);
+        }
+
+        async function fetchTrendingStats() {
+            const url = `${BASE_URL}/trending/all/day?api_key=${API_KEY}&language=${LANG}`;
+            const container = document.getElementById('trending-stats');
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.results && data.results.length > 0) {
+                    const topItem = data.results[0];
+                    const title = topItem.title || topItem.name;
+                    const rating = topItem.vote_average ? topItem.vote_average.toFixed(1) : 'N/A';
+                    const popularity = topItem.popularity ? Math.round(topItem.popularity) : 'N/A';
+
+                    container.innerHTML = `
+                        <p class="text-4xl font-bold text-white mt-1">${rating} / 10</p>
+                        <p class="text-sm text-gray-400 mt-2 font-semibold">Item Terpopuler: ${title}</p>
+                        <p class="text-xs text-gray-500">Skor Popularitas: ${popularity}</p>
+                    `;
+                } else {
+                    container.innerHTML = `<p class="text-xl font-bold text-gray-400 mt-1">Data tidak tersedia.</p>`;
+                }
+            } catch (error) {
+                console.error("Gagal mengambil data trending TMDB:", error);
+                container.innerHTML = `<p class="text-xl font-bold text-red-500 mt-1">Error API!</p>`;
+            }
+        }
+
+        async function loadUsers() {
+            const result = await getUsers();
+
+            if (!result.success) {
+                showStatus('Gagal memuat data pengguna', true);
+                return;
+            }
+
+            const { users, stats } = result;
+            currentAdminId = (await checkAuth()).user?.id;
+
+            // Update stats
+            document.getElementById('total-users').textContent = stats.total_users;
+            document.getElementById('total-admin-text').textContent = `Termasuk ${stats.total_admin} Admin`;
+
+            // Render table
+            const tbody = document.getElementById('user-tbody');
+            tbody.innerHTML = '';
+
+            users.forEach(user => {
+                const isCurrentAdmin = user.id_user === currentAdminId;
+                const isAdmin = user.role === 'admin';
+
+                const tr = document.createElement('tr');
+                tr.id = `user-${user.id_user}`;
+                tr.className = isAdmin ? 'bg-gray-700/50 font-medium' : '';
+
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-white">${user.id_user}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-white">${user.nama}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-white">${user.username}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <span class="role-display ${isAdmin ? 'bg-red-700 text-white' : 'bg-yellow-500 text-gray-900'} px-2 inline-flex text-xs leading-5 font-semibold rounded-full">
+                            ${user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        ${isCurrentAdmin
+                        ? '<span class="text-gray-500 italic">Admin Aktif</span>'
+                        : `<button onclick="toggleRole(${user.id_user}, '${user.role}')" 
+                                class="change-role-btn text-white px-3 py-1 rounded-lg text-xs font-semibold shadow-md transition duration-150 ease-in-out 
+                                ${isAdmin ? 'bg-red-600 hover:bg-red-700' : 'bg-yellow-600 hover:bg-yellow-700'}">
+                                Ubah ke ${isAdmin ? 'User' : 'Admin'}
+                            </button>`
+                    }
+                    </td>
+                `;
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function toggleRole(userId, currentRole) {
+            if (userId === currentAdminId) {
+                showStatus('Error: Anda tidak dapat mengubah peran Anda sendiri.', true);
+                return;
+            }
+
+            const newRole = currentRole === 'admin' ? 'user' : 'admin';
+
+            const result = await updateUserRole(userId, newRole);
+
+            if (result.success) {
+                showStatus(result.message);
+                loadUsers(); // Reload table
+            } else {
+                showStatus(result.message || 'Terjadi kesalahan', true);
+            }
+        }
+
+        async function init() {
+            // Check admin access
+            const user = await requireAdmin();
+            if (!user) return;
+
+            document.getElementById('admin-greeting').textContent = `Halo, Admin ${user.fullname || user.username}!`;
+
+            // Load data
+            fetchTrendingStats();
+            loadUsers();
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

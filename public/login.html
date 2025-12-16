@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | MyWatchlist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #111827;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-md bg-gray-800 p-8 rounded-xl shadow-2xl border border-gray-700 text-white">
+        
+        <div class="text-center mb-8">
+            <a href="/index.html" class="inline-flex items-center space-x-2">
+                <img src="/assets/img/logo1.png" alt="MyWatchlist Logo" class="h-10 w-auto mx-auto"
+                     onerror="this.src='https://placehold.co/40x40/374151/FFF?text=Logo'; this.onerror=null;">
+            </a>
+            <h2 class="mt-4 text-3xl font-extrabold text-white">
+                Masuk ke MyWatchlist
+            </h2>
+            <p class="mt-2 text-sm text-gray-400">
+                Lanjutkan ke koleksi film Anda atau <a href="/register.html" class="font-medium text-yellow-400 hover:text-yellow-300">daftar</a>
+            </p>
+        </div>
+
+        <div id="message-container" class="hidden p-4 rounded-md mt-6"></div>
+
+        <form id="login-form" class="space-y-6 mt-6">
+            
+            <div>
+                <label for="username" class="block text-sm font-medium text-gray-300">Username</label>
+                <input type="text" id="username" name="username" required
+                       class="mt-1 block w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent sm:text-sm text-white">
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-300">Kata Sandi</label>
+                <input type="password" id="password" name="password" required
+                       class="mt-1 block w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent sm:text-sm text-white">
+            </div>
+            
+            <div class="pt-2">
+                <button type="submit" id="submit-btn"
+                        class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-sm font-medium text-gray-900 bg-yellow-500 hover:bg-yellow-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 transition duration-150 ease-in-out">
+                    Masuk
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script src="/assets/js/api.js"></script>
+    <script>
+        const messageContainer = document.getElementById('message-container');
+        const loginForm = document.getElementById('login-form');
+        const submitBtn = document.getElementById('submit-btn');
+
+        function showMessage(message, isError = false) {
+            messageContainer.textContent = message;
+            messageContainer.classList.remove('hidden', 'bg-red-900', 'text-red-300', 'bg-green-900', 'text-green-300');
+            
+            if (isError) {
+                messageContainer.classList.add('bg-red-900', 'text-red-300');
+            } else {
+                messageContainer.classList.add('bg-green-900', 'text-green-300');
+            }
+        }
+
+        // Cek parameter URL saat halaman dimuat
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const status = urlParams.get('status');
+
+            if (status === 'registrasi_sukses') {
+                showMessage('Pendaftaran berhasil! Silakan login.', false);
+            } else if (status === 'gagal') {
+                showMessage('Login gagal. Periksa kembali username dan password Anda.', true);
+            } else if (status === 'logout') {
+                showMessage('Anda telah berhasil logout.', false);
+            }
+        };
+
+        // Handle form submit
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                showMessage('Harap isi username dan kata sandi Anda.', true);
+                return;
+            }
+
+            // Disable button
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Memproses...';
+
+            try {
+                const result = await login(username, password);
+
+                if (result.success) {
+                    showMessage('Login berhasil! Mengalihkan...', false);
+                    setTimeout(() => {
+                        window.location.href = '/index.html';
+                    }, 500);
+                } else {
+                    showMessage(result.message || 'Login gagal.', true);
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Masuk';
+                }
+            } catch (error) {
+                showMessage('Terjadi kesalahan. Silakan coba lagi.', true);
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Masuk';
+            }
+        });
+    </script>
+
+</body>
+</html>

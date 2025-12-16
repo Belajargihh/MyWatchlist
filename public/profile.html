@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil - MyWatchlist</title>
+    <link rel="icon" type="image/png" href="/assets/img/logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .profile-card {
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+        }
+
+        .input-group input:focus+label {
+            color: #f59e0b;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-white min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-gray-800 shadow-lg sticky top-0 z-50 border-b border-gray-700">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="/index.html" class="flex items-center space-x-2 group">
+                <img src="/assets/img/logo1.png" alt="Logo"
+                    class="h-10 w-auto transition transform group-hover:scale-110">
+            </a>
+            <div id="nav-auth-links" class="flex items-center space-x-3">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="container mx-auto px-4 py-12 flex-grow">
+
+        <div class="max-w-4xl mx-auto">
+
+            <header class="bg-gray-800 rounded-xl p-6 mb-8 border border-gray-700 shadow-xl">
+                <h1 class="text-3xl font-extrabold text-white border-l-4 border-yellow-500 pl-4 mb-2">Pengaturan Profil
+                </h1>
+                <p class="text-gray-400">Kelola informasi dasar (Nama dan Username) serta Password Anda.</p>
+            </header>
+
+            <div id="message-container" class="hidden p-4 rounded-lg mb-6 font-medium text-white"></div>
+
+            <div class="profile-card rounded-2xl p-8 shadow-2xl border border-gray-700">
+                <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
+
+                    <!-- FOTO PROFIL -->
+                    <div class="flex flex-col items-center w-full md:w-1/4 flex-shrink-0">
+                        <img id="profile-img" src="https://placehold.co/100x100/f59e0b/1f2937?text=?" alt="Foto Profil"
+                            class="w-32 h-32 rounded-full object-cover border-4 border-yellow-500 shadow-lg mb-4">
+                        <span id="display-username" class="text-xl font-bold text-yellow-400">Loading...</span>
+                        <span id="display-role" class="text-sm text-gray-400 uppercase tracking-wider mt-1">user</span>
+                    </div>
+
+                    <!-- FORM EDIT PROFIL & PASSWORD -->
+                    <div class="w-full md:w-3/4">
+
+                        <form id="profile-form">
+                            <h2 class="text-2xl font-semibold mb-6 text-white border-b border-gray-700 pb-2">Informasi
+                                Akun</h2>
+
+                            <!-- Username -->
+                            <div class="mb-4 input-group">
+                                <label for="username"
+                                    class="block text-sm font-medium text-gray-400 mb-1">Username</label>
+                                <input type="text" id="username" name="username"
+                                    class="w-full p-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:ring-yellow-500 focus:border-yellow-500 transition"
+                                    required>
+                                <p class="text-xs text-gray-500 mt-1">Username digunakan untuk login dan identifikasi
+                                    unik.</p>
+                            </div>
+
+                            <!-- Nama -->
+                            <div class="mb-6 input-group">
+                                <label for="fullname" class="block text-sm font-medium text-gray-400 mb-1">Nama</label>
+                                <input type="text" id="fullname" name="fullname"
+                                    class="w-full p-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:ring-yellow-500 focus:border-yellow-500 transition"
+                                    required>
+                                <p class="text-xs text-gray-500 mt-1">Ini adalah nama lengkap Anda.</p>
+                            </div>
+
+                            <h2 class="text-2xl font-semibold mb-6 text-white border-b border-gray-700 pb-2">Ganti
+                                Password (Opsional)</h2>
+
+                            <!-- Password Baru -->
+                            <div class="mb-4 input-group">
+                                <label for="new_password" class="block text-sm font-medium text-gray-400 mb-1">Password
+                                    Baru</label>
+                                <input type="password" id="new_password" name="new_password"
+                                    class="w-full p-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:ring-red-500 focus:border-red-500 transition"
+                                    placeholder="Kosongkan jika tidak ingin mengganti password">
+                            </div>
+
+                            <!-- Konfirmasi Password Baru -->
+                            <div class="mb-6 input-group">
+                                <label for="confirm_password"
+                                    class="block text-sm font-medium text-gray-400 mb-1">Konfirmasi Password
+                                    Baru</label>
+                                <input type="password" id="confirm_password" name="confirm_password"
+                                    class="w-full p-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:ring-red-500 focus:border-red-500 transition"
+                                    placeholder="Kosongkan jika tidak ingin mengganti password">
+                                <p class="text-xs text-gray-500 mt-1">Jika mengisi password baru, konfirmasi harus sama.
+                                </p>
+                            </div>
+
+                            <!-- Role (Read-only) -->
+                            <div class="mb-6 input-group">
+                                <label for="role_display" class="block text-sm font-medium text-gray-400 mb-1">Peran
+                                    Pengguna (Role)</label>
+                                <input type="text" id="role_display"
+                                    class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-300 cursor-not-allowed"
+                                    readonly>
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button type="submit" id="submit-btn"
+                                    class="bg-yellow-500 text-gray-900 px-6 py-3 rounded-full font-bold hover:bg-yellow-400 transition-colors shadow-lg shadow-yellow-500/30 flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    Simpan Perubahan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Watchlist Info -->
+            <div
+                class="bg-gray-800 rounded-2xl p-6 mt-8 border border-gray-700 shadow-lg flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <svg class="w-8 h-8 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                            d="M2 10a8 8 0 018-8 8 8 0 018 8v.77A4.004 4.004 0 0115 14H5a4.004 4.004 0 01-3.13-3.23V10zm11.72 4.07A2 2 0 0015 14a2 2 0 00-1.72-1.93l-.47-.07-.47-.07-2-.33-2 3.33zM9 8a1 1 0 100-2 1 1 0 000 2zM15 8a1 1 0 100-2 1 1 0 000 2z">
+                        </path>
+                    </svg>
+                    <div>
+                        <p class="font-semibold text-white">Jumlah Item di Watchlist</p>
+                        <p class="text-sm text-gray-400" id="watchlist-count">Memuat...</p>
+                    </div>
+                </div>
+                <a href="/watchlist.html"
+                    class="text-sm text-yellow-400 hover:text-yellow-300 font-medium transition-colors">Lihat Watchlist
+                    Saya &rarr;</a>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 border-t border-gray-700 text-gray-400 py-8 mt-auto">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2">&copy; 2025 MyWatchlist Prototype.</p>
+            <p class="text-sm text-gray-500">Aplikasi Watchlist Media.</p>
+        </div>
+    </footer>
+
+    <script src="/assets/js/api.js"></script>
+    <script>
+        const messageContainer = document.getElementById('message-container');
+        const profileForm = document.getElementById('profile-form');
+        const submitBtn = document.getElementById('submit-btn');
+
+        function showMessage(message, isError = false) {
+            messageContainer.textContent = message;
+            messageContainer.classList.remove('hidden', 'bg-red-600', 'bg-green-600');
+            messageContainer.classList.add(isError ? 'bg-red-600' : 'bg-green-600');
+        }
+
+        async function loadProfile() {
+            const result = await getProfile();
+
+            if (result.success) {
+                const user = result.user;
+
+                document.getElementById('username').value = user.username;
+                document.getElementById('fullname').value = user.nama;
+                document.getElementById('role_display').value = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+                document.getElementById('display-username').textContent = user.username;
+                document.getElementById('display-role').textContent = user.role;
+
+                // Profile image
+                const initial = user.nama.charAt(0).toUpperCase();
+                document.getElementById('profile-img').src = `https://placehold.co/100x100/f59e0b/1f2937?text=${initial}`;
+            } else {
+                showMessage('Gagal memuat data profil', true);
+            }
+        }
+
+        async function loadWatchlistCount() {
+            const result = await getWatchlist();
+            const countEl = document.getElementById('watchlist-count');
+
+            if (result.success) {
+                countEl.textContent = `${result.watchlist.length} Item`;
+            } else {
+                countEl.textContent = 'Gagal memuat';
+            }
+        }
+
+        profileForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const fullname = document.getElementById('fullname').value;
+            const username = document.getElementById('username').value;
+            const new_password = document.getElementById('new_password').value;
+            const confirm_password = document.getElementById('confirm_password').value;
+
+            if (!fullname || !username) {
+                showMessage('Nama dan username tidak boleh kosong', true);
+                return;
+            }
+
+            if (new_password && new_password !== confirm_password) {
+                showMessage('Password baru dan konfirmasi tidak cocok', true);
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Menyimpan...';
+
+            const result = await updateProfile({ fullname, username, new_password, confirm_password });
+
+            if (result.success) {
+                showMessage(result.message);
+                // Reload profile to reflect changes
+                loadProfile();
+                // Clear password fields
+                document.getElementById('new_password').value = '';
+                document.getElementById('confirm_password').value = '';
+            } else {
+                showMessage(result.message || 'Gagal menyimpan perubahan', true);
+            }
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Simpan Perubahan';
+        });
+
+        // Initialize
+        async function init() {
+            const user = await requireLogin();
+            if (!user) return;
+
+            await updateNavbar();
+            loadProfile();
+            loadWatchlistCount();
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
